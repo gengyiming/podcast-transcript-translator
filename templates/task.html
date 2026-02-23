@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Task - {{ task.filename }}{% endblock %}
+{% block content %}
+<article>
+    <header>
+        <h2>{{ task.filename }}</h2>
+        <p>
+            Status:
+            <span class="status-badge status-{{ task.status }}">{{ task.status }}</span>
+            {% if task.total_paragraphs > 0 %}
+            &nbsp; Paragraphs: {{ task.translations | length }} / {{ task.total_paragraphs }}
+            {% endif %}
+        </p>
+    </header>
+
+    <progress id="progress-bar"
+        value="{{ (task.translations | length) }}"
+        max="{{ task.total_paragraphs or 1 }}">
+    </progress>
+    <p id="status-text">
+        {% if task.status == 'completed' %}
+            Translation complete!
+        {% elif task.status in ('failed', 'interrupted') %}
+            {{ task.error or 'Task interrupted. Click Resume to continue.' }}
+        {% elif task.status == 'created' %}
+            Starting...
+        {% else %}
+            Translating...
+        {% endif %}
+    </p>
+
+    <div id="actions">
+        {% if task.status == 'completed' %}
+        <a href="/task/{{ task.task_id }}/download" role="button">Download Markdown</a>
+        {% endif %}
+
+        {% if task.status in ('failed', 'interrupted', 'cancelled') %}
+        <form action="/task/{{ task.task_id }}/resume" method="post" style="display:inline">
+            <button type="submit" class="secondary">Resume</button>
+        </form>
+        {% endif %}
+
+        {% if is_active %}
+        <form action="/task/{{ task.task_id }}/cancel" method="post" style="display:inline" id="cancel-form">
+            <button type="submit" class="outline secondary">Cancel</button>
+        </form>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}
+
+{% block scripts %}
+{% if task.status in ('created', 'parsing', 'translating') or is_active %}
+<script src="/static/progress.js"></script>
+<script>
+    startProgressStream("{{ task.task_id }}");
+</script>
+{% endif %}
+{% endblock %}

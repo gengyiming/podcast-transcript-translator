@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}History - Podcast Translator{% endblock %}
+{% block content %}
+<h2>Task History</h2>
+{% if tasks %}
+<figure>
+<table>
+    <thead>
+        <tr>
+            <th>File</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Created</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in tasks %}
+        <tr>
+            <td>{{ t.filename }}</td>
+            <td><span class="status-badge status-{{ t.status }}">{{ t.status }}</span></td>
+            <td>{{ t.completed }} / {{ t.total }}</td>
+            <td>{{ t.created_at[:16] | replace("T", " ") }}</td>
+            <td>
+                <a href="/task/{{ t.task_id }}" role="button" class="outline" style="padding:0.3em 0.6em;font-size:0.85em">View</a>
+                {% if t.status == 'completed' %}
+                <a href="/task/{{ t.task_id }}/download" role="button" class="outline" style="padding:0.3em 0.6em;font-size:0.85em">Download</a>
+                {% endif %}
+                {% if t.status in ('failed', 'interrupted', 'cancelled') %}
+                <form action="/task/{{ t.task_id }}/resume" method="post" style="display:inline">
+                    <button type="submit" class="outline secondary" style="padding:0.3em 0.6em;font-size:0.85em">Resume</button>
+                </form>
+                {% endif %}
+                <form action="/task/{{ t.task_id }}/delete" method="post" style="display:inline">
+                    <button type="submit" class="outline secondary" style="padding:0.3em 0.6em;font-size:0.85em"
+                        onclick="return confirm('Delete this task?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</figure>
+{% else %}
+<p>No tasks yet. <a href="/">Upload a transcript</a> to get started.</p>
+{% endif %}
+{% endblock %}

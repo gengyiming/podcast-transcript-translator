@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Podcast Transcript Translator{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        :root { --pico-font-size: 16px; }
+        nav { margin-bottom: 1rem; }
+        .flash-error { color: var(--pico-del-color); }
+        .flash-info { color: var(--pico-ins-color); }
+        .status-badge {
+            display: inline-block;
+            padding: 0.15em 0.5em;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-translating, .status-parsing { background: #fff3cd; color: #856404; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+        .status-interrupted, .status-cancelled { background: #e2e3e5; color: #383d41; }
+        .status-created { background: #cce5ff; color: #004085; }
+    </style>
+</head>
+<body>
+    <nav class="container">
+        <ul>
+            <li><strong>Podcast Translator</strong></li>
+        </ul>
+        <ul>
+            <li><a href="/">Upload</a></li>
+            <li><a href="/history">History</a></li>
+        </ul>
+    </nav>
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <p class="flash-{{ category }}">{{ message }}</p>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Upload - Podcast Translator{% endblock %}
+{% block content %}
+<article>
+    <header>
+        <h2>Upload Podcast Transcript</h2>
+        <p>上传英文播客文稿 (.txt)，自动翻译为中英双语 Markdown 文件</p>
+    </header>
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <label for="transcript">
+            选择 TXT 文件 / Select a .txt file
+            <input type="file" id="transcript" name="transcript" accept=".txt" required>
+        </label>
+        <small>支持各种格式：带时间戳、说话人名字或纯文本段落（最大 5MB）</small>
+        <fieldset>
+            <legend>Translation Provider</legend>
+            <label>
+                <input type="radio" name="provider" value="openai" checked>
+                OpenAI GPT-4o
+            </label>
+            <label>
+                <input type="radio" name="provider" value="anthropic">
+                Claude Sonnet (requires ANTHROPIC_API_KEY)
+            </label>
+        </fieldset>
+        <button type="submit">Upload &amp; Translate</button>
+    </form>
+</article>
+{% endblock %}
